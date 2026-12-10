@@ -78,7 +78,7 @@ class SubscriptionCodeService {
     try {
       await firestoreService.createSubscriptionCode(createdCode);
     } catch (error) {
-      console.error("❌ CRITICAL: Failed to sync subscription code to Firestore:", error);
+      console.error("CRITICAL: Failed to sync subscription code to Firestore:", error);
       // This is critical - throw error so user knows it failed
       throw new Error("Failed to save invite code. Please try again.");
     }
@@ -105,23 +105,21 @@ class SubscriptionCodeService {
           try {
             subscriptionCode = await subscriptionCodeDao.upsertCode(firestoreCode);
           } catch (syncError) {
-            console.error('❌ Failed to sync code to local database:', syncError);
+            console.error('Failed to sync code to local database:', syncError);
             // Continue anyway, we can use the Firestore data
             subscriptionCode = firestoreCode;
           }
-        } else {
-          console.log('❌ Code NOT found in Firestore');
         }
       } catch (error: any) {
-        console.error('❌ Error fetching code from Firestore:', error);
-        console.error('❌ Error message:', error?.message);
-        console.error('❌ Error code:', error?.code);
-        console.error('❌ Full error:', JSON.stringify(error, null, 2));
+        console.error('Error fetching code from Firestore:', error);
+        console.error('Error message:', error?.message);
+        console.error('Error code:', error?.code);
+        console.error('Full error:', JSON.stringify(error, null, 2));
       }
     }
 
     if (!subscriptionCode) {
-      console.error('❌ Code not found in SQLite or Firestore');
+      console.error('Code not found in SQLite or Firestore');
       throw new Error("Invalid code. Please check the code and try again.");
     }
 
@@ -241,14 +239,12 @@ class SubscriptionCodeService {
 
         // If code doesn't exist in Firestore, it's been deleted - remove from local DB
         if (!firestoreCode) {
-          console.log('⚠️ Code exists locally but not in Firestore - cleaning up local code');
           await subscriptionCodeDao.revokeCode(localCode.id);
           return null;
         }
 
         // If Firestore code is revoked but local isn't, sync the state
         if (firestoreCode.revokedAt && !localCode.revokedAt) {
-          console.log('⚠️ Code revoked in Firestore but not locally - syncing');
           await subscriptionCodeDao.revokeCode(localCode.id);
           return null;
         }

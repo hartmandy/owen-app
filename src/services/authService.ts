@@ -101,7 +101,6 @@ export class AuthService {
       // Initialize RevenueCat for this user
       try {
         await revenueCatService.configure(localUser.id);
-        console.log('✅ RevenueCat configured for user');
       } catch (error) {
         console.error('Failed to configure RevenueCat, continuing anyway:', error);
       }

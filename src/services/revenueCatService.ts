@@ -38,12 +38,11 @@ class RevenueCatService {
 
         Purchases.addCustomerInfoUpdateListener(this.handleCustomerInfoUpdate);
         this.isConfigured = true;
-        console.log('✅ RevenueCat configured for user:', userId);
       } else {
         await this.logIn(userId);
       }
     } catch (error) {
-      console.error('❌ Failed to configure RevenueCat:', error);
+      console.error('Failed to configure RevenueCat:', error);
       throw error;
     }
   }
@@ -57,7 +56,6 @@ class RevenueCatService {
       return;
     }
 
-    console.log('📱 RevenueCat subscription update received');
 
     try {
       const status = this.parseCustomerInfo(customerInfo);
@@ -170,9 +168,8 @@ class RevenueCatService {
           { merge: true }
         );
 
-      console.log('✅ Synced subscription to Firebase');
     } catch (error) {
-      console.error('❌ Failed to sync subscription to Firebase:', error);
+      console.error('Failed to sync subscription to Firebase:', error);
     }
   }
 
@@ -187,9 +184,6 @@ class RevenueCatService {
 
       // Prefer the dashboard "Current" offering (works with a new RevenueCat project)
       if (offerings.current?.availablePackages.length) {
-        console.log(
-          `✅ Using RevenueCat current offering: ${offerings.current.identifier}`
-        );
         return offerings.current.availablePackages;
       }
 
@@ -210,8 +204,6 @@ class RevenueCatService {
         console.warn(
           'No offerings available from RevenueCat. Set a Current Offering in the RevenueCat dashboard or add offering IDs to .env.'
         );
-      } else {
-        console.log(`✅ Found ${packages.length} subscription packages from RevenueCat`);
       }
 
       return packages;

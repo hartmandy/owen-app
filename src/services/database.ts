@@ -58,7 +58,7 @@ export class DatabaseService {
       }
     } catch (error) {
       console.error(
-        "❌ CRITICAL ERROR: Failed to ensure legacy_access columns:",
+        "CRITICAL ERROR: Failed to ensure legacy_access columns:",
         error
       );
     }
@@ -75,7 +75,7 @@ export class DatabaseService {
       );
       currentVersion = result?.version || 0;
     } catch {
-      console.log("Creating new database...");
+      // No version recorded yet: this is a new database.
     }
 
     if (currentVersion === 0) {
@@ -102,7 +102,7 @@ export class DatabaseService {
           );
         }
       } catch (error) {
-        console.log("Error checking/adding language_preference column:", error);
+        console.error("Error checking/adding language_preference column:", error);
       }
     } else if (currentVersion < DATABASE_VERSION) {
       // Run migrations for older versions
@@ -141,7 +141,7 @@ export class DatabaseService {
           } catch {}
         }
       } catch (error) {
-        console.log("Migration error:", error);
+        console.error("Migration error:", error);
       }
     }
 
@@ -172,7 +172,7 @@ export class DatabaseService {
           )
         `);
       } catch (error) {
-        console.log("Migration error to v3 (may need manual reset):", error);
+        console.error("Migration error to v3 (may need manual reset):", error);
       }
     }
 
@@ -215,9 +215,6 @@ export class DatabaseService {
     }
 
     // Migration from version 4 to 5: Skip destructive migration
-    if (fromVersion < 5) {
-      console.log("Skipping migration to version 5 - no changes needed");
-    }
 
     // Migration from version 5 to 6: Add multiple pets support to reminders
     if (fromVersion < 6) {
@@ -226,15 +223,12 @@ export class DatabaseService {
           "ALTER TABLE reminders ADD COLUMN pet_ids TEXT"
         );
       } catch (error) {
-        console.log("Migration error to v6:", error);
+        console.error("Migration error to v6:", error);
       }
     }
 
     // Migration from version 6 to 7: Update vet records structure
     if (fromVersion < 7) {
-      console.log(
-        "Migrating database to version 7 - updating vet records structure..."
-      );
       try {
         // Drop old vet_documents table and recreate with new structure
         await this.db.execAsync("DROP TABLE IF EXISTS vet_documents");
@@ -263,46 +257,35 @@ export class DatabaseService {
           );
         }
       } catch (error) {
-        console.log("Migration error to v7:", error);
+        console.error("Migration error to v7:", error);
         throw error;
       }
     }
 
     // Migration from version 7 to 8: Add apple_user_id for stable Apple Sign In
     if (fromVersion < 8) {
-      console.log(
-        "Migrating database to version 8 - adding apple_user_id column..."
-      );
       try {
         await this.db.execAsync(
           "ALTER TABLE users ADD COLUMN apple_user_id TEXT UNIQUE"
         );
-        console.log("Database migration to version 8 completed");
       } catch (error) {
-        console.log("Migration error to v8:", error);
+        console.error("Migration error to v8:", error);
       }
     }
 
     // Migration from version 8 to 9: Add custom_species for "other" species option
     if (fromVersion < 9) {
-      console.log(
-        "Migrating database to version 9 - adding custom_species column..."
-      );
       try {
         await this.db.execAsync(
           "ALTER TABLE pets ADD COLUMN custom_species TEXT"
         );
-        console.log("Database migration to version 9 completed");
       } catch (error) {
-        console.log("Migration error to v9:", error);
+        console.error("Migration error to v9:", error);
       }
     }
 
     // Migration from version 9 to 10: Add pet insurance columns
     if (fromVersion < 10) {
-      console.log(
-        "Migrating database to version 10 - adding pet insurance columns..."
-      );
       try {
         await this.db.execAsync(
           "ALTER TABLE pets ADD COLUMN insurance_name TEXT"
@@ -313,17 +296,13 @@ export class DatabaseService {
         await this.db.execAsync(
           "ALTER TABLE pets ADD COLUMN insurance_policy_number TEXT"
         );
-        console.log("Database migration to version 10 completed");
       } catch (error) {
-        console.log("Migration error to v10:", error);
+        console.error("Migration error to v10:", error);
       }
     }
 
     // Migration from version 10 to 11: Add file columns to vet_records
     if (fromVersion < 11) {
-      console.log(
-        "Migrating database to version 11 - adding file columns to vet_records..."
-      );
       try {
         await this.db.execAsync(
           "ALTER TABLE vet_records ADD COLUMN file_name TEXT"
@@ -343,17 +322,13 @@ export class DatabaseService {
         await this.db.execAsync(
           "ALTER TABLE vet_records ADD COLUMN thumbnail_path TEXT"
         );
-        console.log("Database migration to version 11 completed");
       } catch (error) {
-        console.log("Migration error to v11:", error);
+        console.error("Migration error to v11:", error);
       }
     }
 
     // Migration from version 11 to 12: Remove snoozed_until column from reminders
     if (fromVersion < 12) {
-      console.log(
-        "Migrating database to version 12 - removing snoozed_until column from reminders..."
-      );
       try {
         // SQLite doesn't support DROP COLUMN, so we need to recreate the table
         // Create new table without snoozed_until
@@ -398,47 +373,35 @@ export class DatabaseService {
           "ALTER TABLE reminders_new RENAME TO reminders;"
         );
 
-        console.log("Database migration to version 12 completed");
       } catch (error) {
-        console.log("Migration error to v12:", error);
+        console.error("Migration error to v12:", error);
       }
     }
 
     // Migration from version 12 to 13: Add reminder_time column for notification scheduling
     if (fromVersion < 13) {
-      console.log(
-        "Migrating database to version 13 - adding reminder_time column..."
-      );
       try {
         await this.db.execAsync(
           "ALTER TABLE reminders ADD COLUMN reminder_time DATETIME"
         );
-        console.log("Database migration to version 13 completed");
       } catch (error) {
-        console.log("Migration error to v13:", error);
+        console.error("Migration error to v13:", error);
       }
     }
 
     // Migration from version 13 to 14: Add language_preference column to users table
     if (fromVersion < 14) {
-      console.log(
-        "Migrating database to version 14 - adding language_preference column..."
-      );
       try {
         await this.db.execAsync(
           "ALTER TABLE users ADD COLUMN language_preference TEXT DEFAULT 'en'"
         );
-        console.log("Database migration to version 14 completed");
       } catch (error) {
-        console.log("Migration error to v14:", error);
+        console.error("Migration error to v14:", error);
       }
     }
 
     // Migration from version 14 to 15: Add subscription sharing tables and columns
     if (fromVersion < 15) {
-      console.log(
-        "Migrating database to version 15 - adding subscription sharing support..."
-      );
       try {
         // Create subscription_codes table
         await this.db.execAsync(`
@@ -477,12 +440,8 @@ export class DatabaseService {
         const grandfatheredCount = await this.db.getFirstAsync<{
           count: number;
         }>("SELECT COUNT(*) as count FROM users WHERE legacy_access = 1");
-        console.log(
-          `Grandfathered ${grandfatheredCount?.count || 0} existing users`
-        );
-        console.log("Database migration to version 15 completed");
       } catch (error) {
-        console.log("Migration error to v15:", error);
+        console.error("Migration error to v15:", error);
       }
     }
 
@@ -499,27 +458,21 @@ export class DatabaseService {
       );
 
       if (!legacyAccessExists) {
-        console.log("Adding missing legacy_access columns to users table...");
         await this.db.execAsync(
           "ALTER TABLE users ADD COLUMN legacy_access INTEGER DEFAULT 0"
         );
         await this.db.execAsync(
           "ALTER TABLE users ADD COLUMN legacy_access_granted_at TEXT"
         );
-        console.log("legacy_access columns added successfully");
       }
 
       if (!linkedCodeIdExists) {
-        console.log(
-          "Adding missing linked_subscription_code_id column to users table..."
-        );
         await this.db.execAsync(
           "ALTER TABLE users ADD COLUMN linked_subscription_code_id TEXT"
         );
-        console.log("linked_subscription_code_id column added successfully");
       }
     } catch (error) {
-      console.log(
+      console.error(
         "Error checking/adding subscription columns to users table:",
         error
       );
@@ -532,14 +485,12 @@ export class DatabaseService {
         (col: any) => col.name === "weight_unit"
       );
       if (!weightUnitExists) {
-        console.log("Adding missing weight_unit column...");
         await this.db.execAsync(
           'ALTER TABLE pets ADD COLUMN weight_unit TEXT DEFAULT "lbs"'
         );
-        console.log("weight_unit column added successfully");
       }
     } catch (error) {
-      console.log("Error checking/adding weight_unit column:", error);
+      console.error("Error checking/adding weight_unit column:", error);
     }
 
     // Emergency fix: Ensure vet_records has file columns
@@ -551,7 +502,6 @@ export class DatabaseService {
         (col: any) => col.name === "file_name"
       );
       if (!fileNameExists) {
-        console.log("Adding missing file columns to vet_records...");
         await this.db.execAsync(
           "ALTER TABLE vet_records ADD COLUMN file_name TEXT"
         );
@@ -570,10 +520,9 @@ export class DatabaseService {
         await this.db.execAsync(
           "ALTER TABLE vet_records ADD COLUMN thumbnail_path TEXT"
         );
-        console.log("File columns added to vet_records successfully");
       }
     } catch (error) {
-      console.log("Error checking/adding file columns to vet_records:", error);
+      console.error("Error checking/adding file columns to vet_records:", error);
     }
 
     // Final safety check: Ensure language_preference column exists
@@ -585,16 +534,12 @@ export class DatabaseService {
         (col: any) => col.name === "language_preference"
       );
       if (!hasLanguagePreference) {
-        console.log(
-          "Final check: Adding missing language_preference column..."
-        );
         await this.db.execAsync(
           "ALTER TABLE users ADD COLUMN language_preference TEXT DEFAULT 'en'"
         );
-        console.log("language_preference column added successfully");
       }
     } catch (error) {
-      console.log("Error in final language_preference check:", error);
+      console.error("Error in final language_preference check:", error);
     }
   }
 
@@ -616,9 +561,8 @@ export class DatabaseService {
     for (const table of tables) {
       try {
         await this.db.execAsync(`DROP TABLE IF EXISTS ${table}`);
-        console.log(`Dropped table: ${table}`);
       } catch (error) {
-        console.log(`Failed to drop table ${table}:`, error);
+        console.error(`Failed to drop table ${table}:`, error);
       }
     }
   }
@@ -852,13 +796,11 @@ export class DatabaseService {
     // Delete the database file
     try {
       await SQLite.deleteDatabaseAsync(DATABASE_NAME);
-      console.log("Database file deleted successfully");
     } catch (error) {
-      console.log("Database deletion error (might not exist):", error);
+      console.error("Database deletion error (might not exist):", error);
     }
 
     // Reinitialize
-    console.log("Reinitializing database with fresh schema...");
     await this.init();
   }
 
@@ -866,53 +808,11 @@ export class DatabaseService {
   async forceSchemaUpdate(): Promise<void> {
     if (!this.db) throw new Error("Database not initialized");
 
-    console.log("Forcing immediate schema update...");
     await this.dropAllTables();
     await this.createTables();
     await this.db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
-    console.log("Schema update complete");
   }
 
-  // Method to get current table structure for debugging
-  async debugTableStructure(): Promise<void> {
-    if (!this.db) throw new Error("Database not initialized");
-
-    try {
-      // Show pets table structure
-      const petsTableInfo = await this.db.getAllAsync(
-        `PRAGMA table_info(pets)`
-      );
-      console.log("Current pets table structure:");
-      petsTableInfo.forEach((col: any) => {
-        console.log(
-          `  - ${col.name}: ${col.type} ${col.notnull ? "NOT NULL" : ""} ${
-            col.dflt_value ? `DEFAULT ${col.dflt_value}` : ""
-          }`
-        );
-      });
-
-      // Show reminders table structure
-      const remindersTableInfo = await this.db.getAllAsync(
-        `PRAGMA table_info(reminders)`
-      );
-      console.log("Current reminders table structure:");
-      remindersTableInfo.forEach((col: any) => {
-        console.log(
-          `  - ${col.name}: ${col.type} ${col.notnull ? "NOT NULL" : ""} ${
-            col.dflt_value ? `DEFAULT ${col.dflt_value}` : ""
-          }`
-        );
-      });
-
-      // Show database version
-      const versionInfo = await this.db.getFirstAsync<{ version: number }>(
-        "PRAGMA user_version"
-      );
-      console.log(`Database version: ${versionInfo?.version || 0}`);
-    } catch (error) {
-      console.log("Error getting table structure:", error);
-    }
-  }
 }
 
 export const database = DatabaseService.getInstance();

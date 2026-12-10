@@ -74,9 +74,6 @@ class ReminderCleanupService {
         }
       }
 
-      if (deletedCount > 0) {
-        console.log(`Cleaned up ${deletedCount} old completed reminders`);
-      }
 
       return deletedCount;
     } catch (error) {

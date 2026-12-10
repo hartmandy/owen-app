@@ -71,14 +71,12 @@ export function AuthenticatedNavigator() {
               setPendingShareWelcomeOwnerName(null);
             }
           } catch (error: any) {
-            console.error('❌ CRITICAL: Failed to auto-redeem invite code:', error);
+            console.error('CRITICAL: Failed to auto-redeem invite code:', error);
             console.error('Error message:', error.message);
             console.error('Error stack:', error.stack);
             // Don't block the flow - let them see the paywall to redeem manually
             // But they'll see the error in logs
           }
-        } else {
-          console.log('ℹ️ No pending invite code found');
         }
 
         // Check if user has access (legacy, subscription, or linked)

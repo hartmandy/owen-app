@@ -17,7 +17,7 @@ export function useReminderBadge() {
       if (!prefs.badgeEnabled) {
         setBadgeCount(0);
         Notifications.setBadgeCountAsync(0).catch((error) => {
-          console.log("Failed to clear app badge count:", error);
+          console.error("Failed to clear app badge count:", error);
         });
         return;
       }
@@ -44,7 +44,7 @@ export function useReminderBadge() {
       setBadgeCount(totalCount);
 
       Notifications.setBadgeCountAsync(totalCount).catch((error) => {
-        console.log("Failed to set app badge count:", error);
+        console.error("Failed to set app badge count:", error);
       });
     };
 

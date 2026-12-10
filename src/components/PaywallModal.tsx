@@ -59,7 +59,7 @@ export function PaywallModal({
       const productsData = await subscriptionService.getProducts();
       setProducts(productsData);
     } catch (error) {
-      console.error('❌ Failed to load products:', error);
+      console.error('Failed to load products:', error);
       Alert.alert(
         I18n.t("common.error"),
         I18n.t("subscription.failedToLoadProducts")

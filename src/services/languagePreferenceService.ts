@@ -111,8 +111,6 @@ export class LanguagePreferenceService {
       );
       if (storedLanguage) {
         I18n.locale = storedLanguage;
-      } else {
-        console.log("No stored language preference, using default: en");
       }
     } catch (error) {
       console.warn(

@@ -59,21 +59,21 @@ class SubscriptionService {
       await this.loadProducts();
       this.isInitialized = true;
     } catch (error: any) {
-      console.error("❌ Failed to initialize subscription service:", error);
+      console.error("Failed to initialize subscription service:", error);
 
       // For development/testing when IAP is not available
       if (
         error?.code === "E_IAP_NOT_AVAILABLE" ||
         error?.message?.includes("E_IAP_NOT_AVAILABLE")
       ) {
-        console.warn("⚠️ IAP NOT AVAILABLE - Using fallback products (NO REAL CHARGES)");
+        console.warn("IAP NOT AVAILABLE - Using fallback products (NO REAL CHARGES)");
         this.products = this.getFallbackProducts();
         this.isInitialized = true;
         return;
       }
 
       // If any other error, use fallback products so app doesn't crash
-      console.warn("⚠️ Using FALLBACK products due to initialization error");
+      console.warn("Using FALLBACK products due to initialization error");
       this.products = this.getFallbackProducts();
       this.isInitialized = true;
     }
@@ -135,13 +135,13 @@ class SubscriptionService {
         });
       } else {
         // Fallback for development/testing
-        console.warn("⚠️ No products returned - Using FALLBACK products (NO REAL CHARGES)");
+        console.warn("No products returned - Using FALLBACK products (NO REAL CHARGES)");
         this.products = this.getFallbackProducts();
       }
     } catch (error) {
-      console.error("❌ Failed to load products:", error);
+      console.error("Failed to load products:", error);
       // Use fallback products for development
-      console.warn("⚠️ Using FALLBACK products (NO REAL CHARGES)");
+      console.warn("Using FALLBACK products (NO REAL CHARGES)");
       this.products = this.getFallbackProducts();
     }
   }
@@ -242,7 +242,7 @@ class SubscriptionService {
       const packages = await revenueCatService.getOfferings();
 
       if (packages.length === 0) {
-        console.warn("⚠️ No RevenueCat packages — using fallback products");
+        console.warn("No RevenueCat packages — using fallback products");
         return this.getFallbackProducts();
       }
 
@@ -260,7 +260,7 @@ class SubscriptionService {
         };
       });
     } catch (error) {
-      console.error("❌ Failed to load RevenueCat products:", error);
+      console.error("Failed to load RevenueCat products:", error);
       return this.getFallbackProducts();
     }
   }
@@ -324,7 +324,7 @@ class SubscriptionService {
 
       return false;
     } catch (error: any) {
-      console.error("❌ Purchase failed:", error);
+      console.error("Purchase failed:", error);
 
       if (error?.message === "PURCHASE_CANCELLED") {
         return false;
