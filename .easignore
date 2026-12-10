@@ -1,0 +1,18 @@
+# EAS Build ignore file
+# Don't upload Pods directory - it will be generated during build
+ios/Pods/
+ios/build/
+
+# Don't upload android build directories - they will be generated during prebuild
+android/app/build/
+android/build/
+android/.gradle/
+
+# Don't upload node_modules - EAS will install them
+node_modules/
+
+# Don't upload local dev files
+.expo/
+.DS_Store
+npm-debug.log
+yarn-error.log

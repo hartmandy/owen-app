@@ -1,0 +1,56 @@
+{
+  "cli": {
+    "version": ">= 14.0.3",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "image": "macos-sequoia-15.6-xcode-26.2",
+        "cocoapods": "1.15.2",
+        "prebuildCommand": "./eas-build-pre-install.sh"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "ios": {
+        "image": "macos-sequoia-15.6-xcode-26.2",
+        "cocoapods": "1.15.2",
+        "prebuildCommand": "./eas-build-pre-install.sh"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "channel": "production",
+      "env": {
+        "GRADLE_OPTS": "-Dorg.gradle.jvmargs=-Xmx4096m"
+      },
+      "ios": {
+        "image": "macos-sequoia-15.6-xcode-26.2",
+        "cocoapods": "1.15.2",
+        "buildConfiguration": "Release",
+        "prebuildCommand": "./eas-build-pre-install.sh"
+      },
+      "android": {
+        "buildType": "app-bundle",
+        "gradleCommand": ":app:bundlePlayRelease"
+      }
+    },
+    "production-amazon": {
+      "extends": "production",
+      "android": {
+        "buildType": "app-bundle",
+        "gradleCommand": ":app:bundleAmazonRelease"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascAppId": "6747727416"
+      }
+    }
+  }
+}

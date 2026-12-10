@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if a user has shared access via subscription code
+    function hasSharedAccess(ownerId) {
+      let userRef = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(userRef) &&
+             'linkedSubscriptionCodeId' in get(userRef).data &&
+             get(userRef).data.linkedSubscriptionCodeId != null &&
+             exists(/databases/$(database)/documents/subscriptionCodes/$(get(userRef).data.linkedSubscriptionCodeId)) &&
+             get(/databases/$(database)/documents/subscriptionCodes/$(get(userRef).data.linkedSubscriptionCodeId)).data.ownerUserId == ownerId;
+    }
+
+    // Helper function to check if requester owns the subscription code linked to this user
+    function ownsLinkedCode(userId) {
+      let targetUserDoc = get(/databases/$(database)/documents/users/$(userId));
+      let hasLinkedCode = 'linkedSubscriptionCodeId' in targetUserDoc.data && targetUserDoc.data.linkedSubscriptionCodeId != null;
+
+      return hasLinkedCode &&
+             exists(/databases/$(database)/documents/subscriptionCodes/$(targetUserDoc.data.linkedSubscriptionCodeId)) &&
+             get(/databases/$(database)/documents/subscriptionCodes/$(targetUserDoc.data.linkedSubscriptionCodeId)).data.ownerUserId == request.auth.uid;
+    }
+
+    // Users can read their own doc; linked members can read their account owner's profile
+    match /users/{userId} {
+      allow read: if request.auth != null && (
+        request.auth.uid == userId ||
+        hasSharedAccess(userId)
+      );
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null && request.auth.uid == userId;
+      // Allow owner to unlink by removing linkedSubscriptionCodeId field
+      allow update: if request.auth != null &&
+                       ownsLinkedCode(userId) &&
+                       !('linkedSubscriptionCodeId' in request.resource.data);
+    }
+
+    // Allow users to manage their own pets OR shared pets if they redeemed the owner's code
+    match /users/{userId}/pets/{petId} {
+      allow read, write: if request.auth != null &&
+        (request.auth.uid == userId || hasSharedAccess(userId));
+    }
+
+    // Allow users to manage their own reminders OR shared reminders
+    match /users/{userId}/reminders/{reminderId} {
+      allow read, write: if request.auth != null &&
+        (request.auth.uid == userId || hasSharedAccess(userId));
+    }
+
+    // Allow users to manage their own vet records OR shared records
+    match /users/{userId}/vetRecords/{recordId} {
+      allow read, write: if request.auth != null &&
+        (request.auth.uid == userId || hasSharedAccess(userId));
+    }
+
+    // Allow users to manage their own vet appointments OR shared appointments
+    match /users/{userId}/appointments/{appointmentId} {
+      allow read, write: if request.auth != null &&
+        (request.auth.uid == userId || hasSharedAccess(userId));
+    }
+
+    // Allow users to manage their own medications OR shared medications
+    match /users/{userId}/medications/{medicationId} {
+      allow read, write: if request.auth != null &&
+        (request.auth.uid == userId || hasSharedAccess(userId));
+    }
+
+    // Allow users to manage reminder history
+    match /users/{userId}/reminderHistory/{historyId} {
+      allow read, write: if request.auth != null &&
+        (request.auth.uid == userId || hasSharedAccess(userId));
+    }
+
+    // Allow reading subscription codes and code owners to manage their codes
+    match /subscriptionCodes/{codeId} {
+      allow get, list: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.ownerUserId == request.auth.uid;
+      // Allow owner to update OR allow redeemer to update when redeeming (setting redeemedByUserId to their own ID)
+      allow update: if request.auth != null && (
+        resource.data.ownerUserId == request.auth.uid ||
+        (request.resource.data.redeemedByUserId == request.auth.uid && resource.data.redeemedByUserId == null)
+      );
+      allow delete: if false; // Never allow deletion
+    }
+
+    // Owner can write their own doc; any signed-in user can read a specific doc
+    // (needed when redeeming an invite code — must verify owner's plan is active)
+    match /subscriptions/{userId} {
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
