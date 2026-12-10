@@ -1,8 +1,14 @@
 import { Button } from "@/src/components/Button";
 import { DeleteAccountModal } from "@/src/components/DeleteAccountModal";
-import { Input } from "@/src/components/Input";
-import { LanguageSwitcher } from "@/src/components/LanguageSwitcher";
-import { typography } from "@/src/constants/typography";
+import {
+  AboutSection,
+  AppearanceSection,
+  EditNameModal,
+  LanguageSection,
+  NotificationSettingsSection,
+  ProfileInfoCard,
+  SubscriptionSharingSection,
+} from "@/src/components/profile";
 import { useSafeTheme } from "@/src/contexts/SafeThemeContext";
 import I18n, { languageChangeEmitter } from "@/src/i18n/i18n";
 import { authService } from "@/src/services/authService";
@@ -11,7 +17,6 @@ import { notificationPreferencesService } from "@/src/services/notificationPrefe
 import { subscriptionCodeService } from "@/src/services/subscriptionCodeService";
 import { subscriptionService } from "@/src/services/subscriptionService";
 import { useUserStore } from "@/src/store/useUserStore";
-import { Ionicons } from "@expo/vector-icons";
 import { getAuth } from "@react-native-firebase/auth";
 import * as Clipboard from "expo-clipboard";
 import * as MailComposer from "expo-mail-composer";
@@ -19,15 +24,12 @@ import React, { useEffect, useState } from "react";
 import {
   Alert,
   Linking,
-  Modal,
   ScrollView,
-  StyleSheet,
-  Switch,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { createProfileScreenStyles } from "./ProfileScreen.styles";
 
 interface ProfileScreenProps {
   navigation?: any;
@@ -50,269 +52,7 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
   const [loadingCode, setLoadingCode] = useState(false);
   const [linkedUser, setLinkedUser] = useState<any>(null);
 
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-    },
-    safeArea: {
-      flex: 1,
-    },
-    header: {
-      paddingHorizontal: 24,
-      paddingVertical: 16,
-      borderBottomWidth: 1,
-    },
-    headerTitle: {
-      ...typography.styles.h2,
-    },
-    content: {
-      flex: 1,
-      paddingHorizontal: 24,
-      paddingTop: 24,
-    },
-    profileCard: {
-      borderRadius: 12,
-      padding: 24,
-      marginBottom: 24,
-      borderWidth: 1,
-    },
-    userInfo: {
-      gap: 16,
-    },
-    nameLabel: {
-      ...typography.styles.label,
-      color: colors.secondary,
-      marginBottom: 4,
-    },
-    nameValue: {
-      ...typography.styles.bodyLarge,
-      fontFamily: typography.body.semiBold,
-      color: colors.text,
-    },
-    emailLabel: {
-      ...typography.styles.label,
-      color: colors.secondary,
-      marginBottom: 4,
-    },
-    emailValue: {
-      ...typography.styles.body,
-      fontFamily: typography.body.semiBold,
-      color: colors.text,
-    },
-    section: {
-      borderRadius: 12,
-      padding: 24,
-      marginBottom: 24,
-      borderWidth: 1,
-    },
-    sectionTitle: {
-      ...typography.styles.h4,
-      color: colors.text,
-      marginBottom: 20,
-    },
-    settingRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingVertical: 12,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.borderLight,
-    },
-    lastSettingRow: {
-      borderBottomWidth: 0,
-    },
-    settingInfo: {
-      flex: 1,
-      marginRight: 16,
-    },
-    settingLabel: {
-      ...typography.styles.button,
-      color: colors.text,
-      marginBottom: 2,
-    },
-    settingDescription: {
-      ...typography.styles.bodySmall,
-      color: colors.secondary,
-    },
-    supportButton: {
-      backgroundColor: colors.backgroundSecondary,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: colors.borderLight,
-      marginBottom: 12,
-    },
-    supportButtonContent: {
-      flexDirection: "row",
-      alignItems: "center",
-      paddingVertical: 16,
-      paddingHorizontal: 16,
-    },
-    supportButtonText: {
-      ...typography.styles.button,
-      flex: 1,
-      color: colors.text,
-      marginLeft: 12,
-    },
-    actions: {
-      paddingBottom: 32,
-      marginTop: 8,
-    },
-    subscriptionButton: {
-      width: "100%",
-      marginBottom: 12,
-    },
-    signOutButton: {
-      width: "100%",
-    },
-    deleteAccountButton: {
-      width: "100%",
-      marginTop: 12,
-    },
-    languageSwitcherRow: {
-      paddingVertical: 8,
-    },
-    nameRow: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      justifyContent: "space-between",
-    },
-    nameContainer: {
-      flex: 1,
-    },
-    editButton: {
-      padding: 8,
-      marginTop: -8,
-      marginRight: -8,
-    },
-    modalOverlay: {
-      flex: 1,
-      backgroundColor: "rgba(0, 0, 0, 0.5)",
-      justifyContent: "flex-start",
-      paddingHorizontal: 24,
-      paddingTop: 100,
-    },
-    modalContent: {
-      backgroundColor: colors.background,
-      borderRadius: 12,
-      padding: 24,
-      shadowColor: "#000",
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.25,
-      shadowRadius: 4,
-      elevation: 5,
-    },
-    modalHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      marginBottom: 24,
-    },
-    modalTitle: {
-      ...typography.styles.h3,
-      color: colors.text,
-    },
-    modalBody: {
-      marginBottom: 24,
-    },
-    modalActions: {
-      flexDirection: "row",
-      gap: 12,
-    },
-    cancelButton: {
-      flex: 1,
-    },
-    saveButton: {
-      flex: 2,
-    },
-    sharingSection: {
-      borderRadius: 12,
-      padding: 24,
-      marginBottom: 24,
-      borderWidth: 1,
-    },
-    sharingTitle: {
-      ...typography.styles.h4,
-      color: colors.text,
-      marginBottom: 16,
-    },
-    sharingDescription: {
-      ...typography.styles.body,
-      color: colors.secondary,
-      marginBottom: 20,
-    },
-    codeContainer: {
-      backgroundColor: colors.cardBackground,
-      borderRadius: 8,
-      padding: 16,
-      marginBottom: 16,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    codeLabel: {
-      ...typography.styles.label,
-      color: colors.secondary,
-      marginBottom: 8,
-    },
-    codeValue: {
-      ...typography.styles.h3,
-      fontFamily: typography.body.semiBold,
-      color: colors.primary,
-      letterSpacing: 2,
-    },
-    codeActions: {
-      flexDirection: "row",
-      gap: 12,
-      marginBottom: 16,
-    },
-    codeButton: {
-      flex: 1,
-    },
-    linkedUserContainer: {
-      backgroundColor: colors.cardBackground,
-      borderRadius: 8,
-      padding: 16,
-      marginTop: 16,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    linkedUserTitle: {
-      ...typography.styles.label,
-      color: colors.secondary,
-      marginBottom: 8,
-    },
-    linkedUserInfo: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-    },
-    linkedUserDetails: {
-      flex: 1,
-    },
-    linkedUserName: {
-      ...typography.styles.bodyLarge,
-      fontFamily: typography.body.semiBold,
-      color: colors.text,
-      marginBottom: 4,
-    },
-    linkedUserEmail: {
-      ...typography.styles.bodySmall,
-      color: colors.secondary,
-    },
-    removeButton: {
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 6,
-      backgroundColor: colors.error + "10",
-    },
-    removeButtonText: {
-      ...typography.styles.bodySmall,
-      color: colors.error,
-      fontFamily: typography.body.semiBold,
-    },
-  });
+  const styles = createProfileScreenStyles(colors);
 
   useEffect(() => {
     loadNotificationPreferences();
@@ -668,278 +408,53 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
         </View>
 
         <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-          <View
-            style={[
-              styles.profileCard,
-              {
-                backgroundColor: colors.background,
-                borderColor: colors.borderLight,
-              },
-            ]}
-          >
-            <View style={styles.userInfo}>
-              <View>
-                <View style={styles.nameRow}>
-                  <View style={styles.nameContainer}>
-                    <Text style={styles.nameLabel}>
-                      {I18n.t("profile.name")}
-                    </Text>
-                    <Text style={styles.nameValue}>
-                      {user?.name ||
-                        getAuth().currentUser?.displayName ||
-                        I18n.t("profile.unknown")}
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    onPress={handleEditName}
-                    style={styles.editButton}
-                  >
-                    <Ionicons name="pencil" size={20} color={colors.primary} />
-                  </TouchableOpacity>
-                </View>
-              </View>
-              <View>
-                <Text style={styles.emailLabel}>{I18n.t("profile.email")}</Text>
-                <Text style={styles.emailValue}>
-                  {user?.email ||
-                    getAuth().currentUser?.email ||
-                    I18n.t("profile.unknown")}
-                </Text>
-              </View>
-            </View>
-          </View>
+          <ProfileInfoCard
+            styles={styles}
+            colors={colors}
+            user={user}
+            onEditName={handleEditName}
+          />
 
-          <View
-            style={[
-              styles.section,
-              {
-                backgroundColor: colors.background,
-                borderColor: colors.borderLight,
-              },
-            ]}
-          >
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              {I18n.t("profile.language")}
-            </Text>
-            <View style={styles.languageSwitcherRow}>
-              <LanguageSwitcher variant="button" />
-            </View>
-          </View>
+          <LanguageSection styles={styles} colors={colors} />
 
-          <View
-            style={[
-              styles.section,
-              {
-                backgroundColor: colors.background,
-                borderColor: colors.borderLight,
-              },
-            ]}
-          >
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              {I18n.t("profile.appearance")}
-            </Text>
+          <AppearanceSection
+            styles={styles}
+            colors={colors}
+            isDark={isDark}
+            toggleTheme={toggleTheme}
+          />
 
-            <View style={[styles.settingRow, styles.lastSettingRow]}>
-              <View style={styles.settingInfo}>
-                <Text style={[styles.settingLabel, { color: colors.text }]}>
-                  {isDark ? I18n.t("profile.dark") : I18n.t("profile.light")}
-                </Text>
-                <Text
-                  style={[
-                    styles.settingDescription,
-                    { color: colors.textSecondary },
-                  ]}
-                >
-                  {isDark ? I18n.t("profile.switchToLight") : I18n.t("profile.switchToDark")} {I18n.t("profile.appearanceDescription")}
-                </Text>
-              </View>
-              <Switch
-                value={isDark}
-                onValueChange={toggleTheme}
-                trackColor={{ false: colors.borderLight, true: colors.accent }}
-                thumbColor={isDark ? colors.primary : colors.secondary}
-                accessible={true}
-                accessibilityRole="switch"
-                accessibilityLabel={
-                  isDark ? I18n.t("profile.dark") + " mode enabled" : I18n.t("profile.light") + " mode enabled"
-                }
-                accessibilityHint={
-                  isDark ? I18n.t("profile.switchToLight") : I18n.t("profile.switchToDark")
-                }
-              />
-            </View>
-          </View>
+          <NotificationSettingsSection
+            styles={styles}
+            colors={colors}
+            notificationsEnabled={notificationsEnabled}
+            soundEnabled={soundEnabled}
+            badgeEnabled={badgeEnabled}
+            onNotificationsToggle={handleNotificationsToggle}
+            onSoundToggle={handleSoundToggle}
+            onBadgeToggle={handleBadgeToggle}
+          />
 
-          <View
-            style={[
-              styles.section,
-              {
-                backgroundColor: colors.background,
-                borderColor: colors.borderLight,
-              },
-            ]}
-          >
-            <Text style={styles.sectionTitle}>
-              {I18n.t("profile.notifications")}
-            </Text>
-
-            <View style={styles.settingRow}>
-              <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>
-                  {I18n.t("profile.pushNotifications")}
-                </Text>
-                <Text style={styles.settingDescription}>
-                  {I18n.t("profile.pushNotificationsDescription")}
-                </Text>
-              </View>
-              <Switch
-                value={notificationsEnabled}
-                onValueChange={handleNotificationsToggle}
-                trackColor={{ false: colors.borderLight, true: colors.accent }}
-                thumbColor={
-                  notificationsEnabled ? colors.primary : colors.secondary
-                }
-              />
-            </View>
-
-            <View style={styles.settingRow}>
-              <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>
-                  {I18n.t("profile.sound")}
-                </Text>
-                <Text style={styles.settingDescription}>
-                  {I18n.t("profile.soundDescription")}
-                </Text>
-              </View>
-              <Switch
-                value={soundEnabled}
-                onValueChange={handleSoundToggle}
-                trackColor={{ false: colors.borderLight, true: colors.accent }}
-                thumbColor={soundEnabled ? colors.primary : colors.secondary}
-              />
-            </View>
-
-            <View style={[styles.settingRow, styles.lastSettingRow]}>
-              <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>
-                  {I18n.t("profile.badgeCount")}
-                </Text>
-                <Text style={styles.settingDescription}>
-                  {I18n.t("profile.badgeCountDescription")}
-                </Text>
-              </View>
-              <Switch
-                value={badgeEnabled}
-                onValueChange={handleBadgeToggle}
-                trackColor={{ false: colors.borderLight, true: colors.accent }}
-                thumbColor={badgeEnabled ? colors.primary : colors.secondary}
-              />
-            </View>
-          </View>
-
-          <View
-            style={[
-              styles.section,
-              {
-                backgroundColor: colors.background,
-                borderColor: colors.borderLight,
-              },
-            ]}
-          >
-            <Text style={styles.sectionTitle}>{I18n.t("profile.about")}</Text>
-
-            <TouchableOpacity
-              style={styles.supportButton}
-              onPress={handleEmailSupport}
-            >
-              <View style={styles.supportButtonContent}>
-                <Ionicons
-                  name="mail-outline"
-                  size={24}
-                  color={colors.primary}
-                />
-                <Text style={styles.supportButtonText}>
-                  {I18n.t("profile.emailSupport")}
-                </Text>
-                <Ionicons
-                  name="chevron-forward"
-                  size={20}
-                  color={colors.secondary}
-                />
-              </View>
-            </TouchableOpacity>
-          </View>
+          <AboutSection
+            styles={styles}
+            colors={colors}
+            onEmailSupport={handleEmailSupport}
+          />
 
           {/* Share Subscription Section - Only show if user PAID for unlimited plan (not code redeemers) */}
           {currentSubscription?.tier === "unlimited" &&
             currentSubscription.isActive &&
             !user?.linkedSubscriptionCodeId && (
-              <View
-                style={[
-                  styles.sharingSection,
-                  {
-                    backgroundColor: colors.background,
-                    borderColor: colors.borderLight,
-                  },
-                ]}
-              >
-                <Text style={styles.sharingTitle}>
-                  {I18n.t("subscription.sharing.title")}
-                </Text>
-                <Text style={styles.sharingDescription}>
-                  {I18n.t("subscription.sharing.description")}
-                </Text>
-
-                {inviteCode ? (
-                  <>
-                    <View style={styles.codeContainer}>
-                      <Text style={styles.codeLabel}>
-                        {I18n.t("subscription.sharing.yourCode")}
-                      </Text>
-                      <Text style={styles.codeValue}>{inviteCode}</Text>
-                    </View>
-
-                    <Button
-                      title={I18n.t("subscription.sharing.copyCode")}
-                      onPress={handleCopyCode}
-                      variant="primary"
-                    />
-
-                    {linkedUser && (
-                      <View style={styles.linkedUserContainer}>
-                        <Text style={styles.linkedUserTitle}>
-                          {I18n.t("subscription.sharing.linkedUser")}
-                        </Text>
-                        <View style={styles.linkedUserInfo}>
-                          <View style={styles.linkedUserDetails}>
-                            <Text style={styles.linkedUserName}>
-                              {linkedUser.name}
-                            </Text>
-                            <Text style={styles.linkedUserEmail}>
-                              {linkedUser.email}
-                            </Text>
-                          </View>
-                          <TouchableOpacity
-                            style={styles.removeButton}
-                            onPress={handleRemoveLinkedUser}
-                          >
-                            <Text style={styles.removeButtonText}>
-                              {I18n.t("common.remove")}
-                            </Text>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    )}
-                  </>
-                ) : (
-                  <Button
-                    title={I18n.t("subscription.sharing.generateCode")}
-                    onPress={handleGenerateCode}
-                    loading={loadingCode}
-                    variant="primary"
-                  />
-                )}
-              </View>
+              <SubscriptionSharingSection
+                styles={styles}
+                colors={colors}
+                inviteCode={inviteCode}
+                linkedUser={linkedUser}
+                loadingCode={loadingCode}
+                onCopyCode={handleCopyCode}
+                onGenerateCode={handleGenerateCode}
+                onRemoveLinkedUser={handleRemoveLinkedUser}
+              />
             )}
 
           <View style={styles.actions}>
@@ -969,51 +484,16 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
           </View>
         </ScrollView>
 
-        <Modal
+        <EditNameModal
+          styles={styles}
+          colors={colors}
           visible={showEditNameModal}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setShowEditNameModal(false)}
-        >
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>
-                  {I18n.t("profile.editName")}
-                </Text>
-                <TouchableOpacity onPress={() => setShowEditNameModal(false)}>
-                  <Ionicons name="close" size={24} color={colors.secondary} />
-                </TouchableOpacity>
-              </View>
-
-              <View style={styles.modalBody}>
-                <Input
-                  label={I18n.t("profile.name")}
-                  placeholder={I18n.t("profile.enterYourName")}
-                  value={editingName}
-                  onChangeText={setEditingName}
-                  autoFocus
-                />
-              </View>
-
-              <View style={styles.modalActions}>
-                <Button
-                  title={I18n.t("common.cancel")}
-                  onPress={() => setShowEditNameModal(false)}
-                  variant="secondary"
-                  style={styles.cancelButton}
-                />
-                <Button
-                  title={I18n.t("common.save")}
-                  onPress={handleSaveName}
-                  loading={savingName}
-                  disabled={!editingName.trim() || savingName}
-                  style={styles.saveButton}
-                />
-              </View>
-            </View>
-          </View>
-        </Modal>
+          editingName={editingName}
+          setEditingName={setEditingName}
+          savingName={savingName}
+          onClose={() => setShowEditNameModal(false)}
+          onSave={handleSaveName}
+        />
 
         <DeleteAccountModal
           visible={showDeleteAccountModal}

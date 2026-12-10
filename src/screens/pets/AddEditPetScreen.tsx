@@ -1,17 +1,18 @@
-import { Button } from "@/src/components/Button";
 import { CondolencesModal } from "@/src/components/CondolencesModal";
 import { EnhancedDeletePetModal } from "@/src/components/EnhancedDeletePetModal";
 import { PawLoadingIndicator } from "@/src/components/PawLoadingIndicator";
 import { PaywallModal } from "@/src/components/PaywallModal";
 import {
+  AddEditPetHeader,
   BasicInformationStep,
   EmergencyContactStep,
   HealthInformationStep,
+  PetFormNavigationButtons,
+  PetFormProgress,
   PetInsuranceStep,
   PhysicalDetailsStep,
   VeterinarianStep,
 } from "@/src/components/pet-form";
-import { typography } from "@/src/constants/typography";
 import { useSafeTheme } from "@/src/contexts/SafeThemeContext";
 import I18n, { languageChangeEmitter } from "@/src/i18n/i18n";
 import { birthdayReminderService } from "@/src/services/birthdayReminderService";
@@ -22,7 +23,6 @@ import { usePetStore } from "@/src/store/usePetStore";
 import { useUserStore } from "@/src/store/useUserStore";
 import { Pet } from "@/src/types";
 import { formatPhoneNumber, validatePhoneNumber } from "@/src/utils/validation";
-import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import * as MailComposer from "expo-mail-composer";
 import React, { useEffect, useState } from "react";
@@ -31,12 +31,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { createAddEditPetScreenStyles } from "./AddEditPetScreen.styles";
 
 interface AddEditPetScreenProps {
   navigation: any;
@@ -801,78 +799,7 @@ export function AddEditPetScreen({ navigation, route }: AddEditPetScreenProps) {
     }
   };
 
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
-    },
-    safeArea: {
-      flex: 1,
-    },
-    header: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingHorizontal: 24,
-      paddingVertical: 16,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.borderLight,
-    },
-    headerTitle: {
-      ...typography.styles.h4,
-      color: colors.text,
-    },
-    progressContainer: {
-      paddingHorizontal: 24,
-      paddingVertical: 16,
-    },
-    progressBar: {
-      height: 4,
-      backgroundColor: colors.borderLight,
-      borderRadius: 2,
-      marginBottom: 8,
-    },
-    progressFill: {
-      height: "100%",
-      backgroundColor: colors.accent,
-      borderRadius: 2,
-    },
-    progressText: {
-      ...typography.styles.bodySmall,
-      color: colors.secondary,
-    },
-    keyboardView: {
-      flex: 1,
-    },
-    scrollContent: {
-      flexGrow: 1,
-      paddingBottom: 16,
-    },
-    buttonContainer: {
-      flexDirection: "row",
-      paddingHorizontal: 24,
-      paddingVertical: 16,
-      gap: 12,
-      backgroundColor: colors.background,
-      borderTopWidth: 1,
-      borderTopColor: colors.borderLight,
-    },
-    backButton: {
-      flex: 1,
-    },
-    nextButton: {
-      flex: 2,
-    },
-    nextButtonAdjusted: {
-      flex: 1,
-    },
-    saveButton: {
-      flex: 1,
-    },
-    deleteButton: {
-      padding: 4,
-    },
-  });
+  const styles = createAddEditPetScreenStyles(colors);
 
   if (loading) {
     return (
@@ -894,43 +821,20 @@ export function AddEditPetScreen({ navigation, route }: AddEditPetScreenProps) {
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation?.goBack()}>
-            <Ionicons name="arrow-back" size={24} color={colors.primary} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>
-            {isEditMode ? I18n.t("pets.editPet") : I18n.t("pets.addPet")}
-          </Text>
-          {isEditMode ? (
-            <TouchableOpacity
-              onPress={() => setShowDeleteModal(true)}
-              style={styles.deleteButton}
-            >
-              <Ionicons name="trash-outline" size={24} color="#e74c3c" />
-            </TouchableOpacity>
-          ) : (
-            <View style={{ width: 24 }} />
-          )}
-        </View>
+        <AddEditPetHeader
+          styles={styles}
+          colors={colors}
+          isEditMode={isEditMode}
+          onBack={() => navigation?.goBack()}
+          onDeletePress={() => setShowDeleteModal(true)}
+        />
 
         {/* Progress Indicator */}
-        <View style={styles.progressContainer}>
-          <View style={styles.progressBar}>
-            <View
-              style={[
-                styles.progressFill,
-                { width: `${((currentSection + 1) / sections.length) * 100}%` },
-              ]}
-            />
-          </View>
-          <Text style={styles.progressText}>
-            {I18n.t("pets.addEditPet.stepOf", {
-              current: currentSection + 1,
-              total: sections.length,
-              section: sections[currentSection],
-            })}
-          </Text>
-        </View>
+        <PetFormProgress
+          styles={styles}
+          currentSection={currentSection}
+          sections={sections}
+        />
 
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -945,46 +849,17 @@ export function AddEditPetScreen({ navigation, route }: AddEditPetScreenProps) {
             {renderCurrentSection()}
           </ScrollView>
 
-          <View style={styles.buttonContainer}>
-            {currentSection > 0 && (
-              <Button
-                title={I18n.t("common.back")}
-                onPress={handlePrevious}
-                variant="secondary"
-                style={styles.backButton}
-              />
-            )}
-
-            {currentSection < sections.length - 1 ? (
-              <>
-                <Button
-                  title={I18n.t("common.next")}
-                  onPress={handleNext}
-                  disabled={!canProceed()}
-                  style={currentSection === 0 && isEditMode ? styles.nextButtonAdjusted : styles.nextButton}
-                />
-                {isEditMode && (
-                  <Button
-                    title={I18n.t("common.save")}
-                    onPress={handleSave}
-                    loading={loading}
-                    variant="primary"
-                    style={styles.saveButton}
-                  />
-                )}
-              </>
-            ) : (
-              <Button
-                title={
-                  isEditMode ? I18n.t("common.save") : I18n.t("pets.addPet")
-                }
-                onPress={handleSave}
-                loading={loading}
-                disabled={!canProceed()}
-                style={styles.nextButton}
-              />
-            )}
-          </View>
+          <PetFormNavigationButtons
+            styles={styles}
+            currentSection={currentSection}
+            sections={sections}
+            isEditMode={isEditMode}
+            loading={loading}
+            canProceed={canProceed}
+            onPrevious={handlePrevious}
+            onNext={handleNext}
+            onSave={handleSave}
+          />
         </KeyboardAvoidingView>
 
         <EnhancedDeletePetModal

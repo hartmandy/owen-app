@@ -3,7 +3,14 @@ import { Input } from "@/src/components/Input";
 import { NativeDatePicker } from "@/src/components/NativeDatePicker";
 import { PawLoadingIndicator } from "@/src/components/PawLoadingIndicator";
 import { PaywallModal } from "@/src/components/PaywallModal";
-import { typography } from "@/src/constants/typography";
+import {
+  ReminderDateTimeSection,
+  ReminderFormHeader,
+  ReminderPetSelector,
+  ReminderRecurringSection,
+  ReminderTimeSection,
+  ReminderTypeSelector,
+} from "@/src/components/reminder-form";
 import { useSafeTheme } from "@/src/contexts/SafeThemeContext";
 import I18n from "@/src/i18n/i18n";
 import { dataService } from "@/src/services/dataService";
@@ -13,7 +20,6 @@ import { usePetStore } from "@/src/store/usePetStore";
 import { useUserStore } from "@/src/store/useUserStore";
 import { Reminder } from "@/src/types";
 import { getResponsiveButtonGrid } from "@/src/utils/responsive";
-import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
 import {
   Alert,
@@ -21,98 +27,20 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { createAddEditReminderScreenStyles } from "./AddEditReminderScreen.styles";
+import {
+  getRecurringOptions,
+  getReminderTimeOptions,
+  getReminderTypes,
+} from "./reminderFormOptions";
 
 interface AddEditReminderScreenProps {
   navigation: any;
   route: any;
 }
-
-// Helper functions for translated constants
-const getReminderTypes = () =>
-  [
-    {
-      id: "vet_appointment",
-      label: I18n.t("reminders.types.vetAppointment"),
-      icon: "medical",
-    },
-    {
-      id: "medication",
-      label: I18n.t("reminders.types.medication"),
-      icon: "medical-outline",
-    },
-    { id: "flea_tick", label: I18n.t("reminders.types.fleaTick"), icon: "bug" },
-    { id: "grooming", label: I18n.t("reminders.types.grooming"), icon: "cut" },
-    {
-      id: "vaccination",
-      label: I18n.t("reminders.types.vaccination"),
-      icon: "shield-checkmark",
-    },
-    {
-      id: "other",
-      label: I18n.t("reminders.types.other"),
-      icon: "ellipsis-horizontal",
-    },
-  ] as const;
-
-const getRecurringOptions = () =>
-  [
-    { id: "none", label: I18n.t("reminders.frequencies.oneTime") },
-    { id: "daily", label: I18n.t("reminders.frequencies.daily") },
-    { id: "weekly", label: I18n.t("reminders.frequencies.weekly") },
-    { id: "monthly", label: I18n.t("reminders.frequencies.monthly") },
-    { id: "yearly", label: I18n.t("reminders.frequencies.yearly") },
-    { id: "custom", label: I18n.t("reminders.frequencies.custom") },
-  ] as const;
-
-const getReminderTimeOptions = () =>
-  [
-    {
-      id: "none",
-      label: I18n.t("reminders.reminderTime.atEventTime"),
-      value: null,
-    },
-    {
-      id: "15_min",
-      label: I18n.t("reminders.reminderTime.fifteenMinutes"),
-      value: 15,
-    },
-    {
-      id: "30_min",
-      label: I18n.t("reminders.reminderTime.thirtyMinutes"),
-      value: 30,
-    },
-    {
-      id: "1_hour",
-      label: I18n.t("reminders.reminderTime.oneHour"),
-      value: 60,
-    },
-    {
-      id: "2_hours",
-      label: I18n.t("reminders.reminderTime.twoHours"),
-      value: 120,
-    },
-    {
-      id: "1_day",
-      label: I18n.t("reminders.reminderTime.oneDay"),
-      value: 1440,
-    },
-    {
-      id: "2_days",
-      label: I18n.t("reminders.reminderTime.twoDays"),
-      value: 2880,
-    },
-    {
-      id: "1_week",
-      label: I18n.t("reminders.reminderTime.oneWeek"),
-      value: 10080,
-    },
-  ] as const;
 
 export function AddEditReminderScreen({
   navigation,
@@ -159,205 +87,7 @@ export function AddEditReminderScreen({
     getResponsiveButtonGrid()
   );
 
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
-    },
-    safeArea: {
-      flex: 1,
-    },
-    header: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingHorizontal: 24,
-      paddingVertical: 16,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
-    },
-    headerTitle: {
-      ...typography.styles.h4,
-      color: colors.text,
-    },
-    keyboardView: {
-      flex: 1,
-    },
-    scrollContent: {
-      paddingVertical: 24,
-    },
-    section: {
-      marginBottom: 24,
-      paddingHorizontal: 24,
-    },
-    sectionTitle: {
-      ...typography.styles.body,
-      fontFamily: typography.body.semiBold,
-      color: colors.text,
-      marginBottom: 16,
-    },
-    sectionSubtitle: {
-      ...typography.styles.bodySmall,
-      color: colors.secondary,
-      marginBottom: 16,
-    },
-    petSelector: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: 8,
-    },
-    petOption: {
-      paddingHorizontal: 16,
-      paddingVertical: 8,
-      borderRadius: 20,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.background,
-    },
-    petOptionSelected: {
-      backgroundColor: colors.accent,
-      borderColor: colors.accent,
-    },
-    petOptionText: {
-      ...typography.styles.bodySmall,
-      color: colors.secondary,
-    },
-    petOptionTextSelected: {
-      color: colors.textOnAccent,
-      fontFamily: typography.body.semiBold,
-    },
-    typeGrid: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: 12,
-    },
-    typeOption: {
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.background,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    typeOptionSelected: {
-      backgroundColor: colors.accent,
-      borderColor: colors.accent,
-    },
-    typeOptionContent: {
-      alignItems: "center",
-      justifyContent: "center",
-      flex: 1,
-    },
-    typeOptionText: {
-      ...typography.styles.caption,
-      color: colors.secondary,
-      textAlign: "center",
-      lineHeight: 16,
-    },
-    typeOptionTextSelected: {
-      color: colors.textOnAccent,
-      fontFamily: typography.body.semiBold,
-    },
-    dateTimeRow: {
-      flexDirection: "row",
-      gap: 12,
-    },
-    dateTimeButton: {
-      flexDirection: "row",
-      alignItems: "center",
-      paddingVertical: 12,
-      paddingHorizontal: 16,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 8,
-      backgroundColor: colors.background,
-      minHeight: 48,
-    },
-    dateButton: {
-      flex: 2,
-    },
-    timeButton: {
-      flex: 1,
-    },
-    dateTimeButtonText: {
-      ...typography.styles.bodySmall,
-      marginLeft: 8,
-      color: colors.text,
-      flex: 1,
-      flexWrap: "wrap",
-    },
-    recurringOption: {
-      flexDirection: "row",
-      alignItems: "center",
-      paddingVertical: 12,
-      paddingHorizontal: 16,
-      marginBottom: 8,
-      borderRadius: 8,
-    },
-    recurringOptionSelected: {
-      backgroundColor: colors.backgroundSecondary,
-    },
-    radioButton: {
-      width: 20,
-      height: 20,
-      borderRadius: 10,
-      borderWidth: 2,
-      borderColor: colors.border,
-      marginRight: 12,
-    },
-    radioButtonSelected: {
-      borderColor: colors.accent,
-      backgroundColor: colors.accent,
-    },
-    recurringOptionText: {
-      ...typography.styles.bodySmall,
-      color: colors.text,
-    },
-    customIntervalInput: {
-      marginTop: 12,
-    },
-    saveButton: {
-      marginHorizontal: 24,
-      marginTop: 16,
-    },
-    noPetsContainer: {
-      alignItems: "center",
-      paddingVertical: 32,
-      paddingHorizontal: 24,
-    },
-    noPetsIcon: {
-      marginBottom: 16,
-    },
-    noPetsText: {
-      ...typography.styles.h4,
-      color: colors.text,
-      marginBottom: 8,
-    },
-    noPetsSubtext: {
-      ...typography.styles.bodySmall,
-      color: colors.secondary,
-      textAlign: "center",
-      marginBottom: 24,
-    },
-    addPetButton: {
-      paddingHorizontal: 32,
-    },
-    reminderTimeOption: {
-      flexDirection: "row",
-      alignItems: "center",
-      paddingVertical: 12,
-      paddingHorizontal: 16,
-      marginBottom: 8,
-      borderRadius: 8,
-    },
-    reminderTimeOptionSelected: {
-      backgroundColor: colors.backgroundSecondary,
-    },
-    reminderTimeOptionText: {
-      ...typography.styles.bodySmall,
-      color: colors.text,
-    },
-  });
+  const styles = createAddEditReminderScreenStyles(colors);
 
   useEffect(() => {
     if (reminderId) {
@@ -648,22 +378,6 @@ export function AddEditReminderScreen({
     );
   };
 
-  const formatDate = (date: Date): string => {
-    return date.toLocaleDateString("en-US", {
-      weekday: "short",
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
-  const formatTime = (date: Date): string => {
-    return date.toLocaleTimeString("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-    });
-  };
-
   if (loading) {
     return (
       <View style={styles.container}>
@@ -684,32 +398,13 @@ export function AddEditReminderScreen({
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => {
-              navigateBack();
-            }}
-            style={{ padding: 8 }}
-          >
-            <Ionicons name="arrow-back" size={24} color={colors.primary} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>
-            {isEditing
-              ? I18n.t("reminders.editReminder")
-              : I18n.t("reminders.newReminder")}
-          </Text>
-          {isEditing ? (
-            <TouchableOpacity onPress={handleDelete}>
-              <Ionicons
-                name="trash-outline"
-                size={24}
-                color={colors.statusOverdue}
-              />
-            </TouchableOpacity>
-          ) : (
-            <View style={{ width: 24 }} />
-          )}
-        </View>
+        <ReminderFormHeader
+          styles={styles}
+          colors={colors}
+          isEditing={isEditing}
+          onBack={navigateBack}
+          onDelete={handleDelete}
+        />
 
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -720,105 +415,24 @@ export function AddEditReminderScreen({
             showsVerticalScrollIndicator={false}
           >
             {/* Pet Selection */}
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>{I18n.t("reminders.pet")}</Text>
-              {pets.length === 0 ? (
-                <View style={styles.noPetsContainer}>
-                  <Ionicons
-                    name="paw"
-                    size={48}
-                    color={colors.accent}
-                    style={styles.noPetsIcon}
-                  />
-                  <Text style={styles.noPetsText}>
-                    {I18n.t("pets.noPetsAdded")}
-                  </Text>
-                  <Text style={styles.noPetsSubtext}>
-                    {I18n.t("reminders.emptyStates.noPetsDescription")}
-                  </Text>
-                  <Button
-                    title={I18n.t("pets.addPet")}
-                    onPress={() => navigation.navigate("AddEditPet")}
-                    style={styles.addPetButton}
-                  />
-                </View>
-              ) : (
-                <View style={styles.petSelector}>
-                  {pets.map((pet) => (
-                    <TouchableOpacity
-                      key={pet.id}
-                      style={[
-                        styles.petOption,
-                        selectedPetIds.includes(pet.id) && styles.petOptionSelected,
-                      ]}
-                      onPress={() => {
-                        setSelectedPetIds(prev =>
-                          prev.includes(pet.id)
-                            ? prev.filter(id => id !== pet.id)
-                            : [...prev, pet.id]
-                        );
-                      }}
-                    >
-                      <Text
-                        style={[
-                          styles.petOptionText,
-                          selectedPetIds.includes(pet.id) &&
-                            styles.petOptionTextSelected,
-                        ]}
-                      >
-                        {pet.name}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-            </View>
+            <ReminderPetSelector
+              styles={styles}
+              colors={colors}
+              pets={pets}
+              selectedPetIds={selectedPetIds}
+              setSelectedPetIds={setSelectedPetIds}
+              onAddPet={() => navigation.navigate("AddEditPet")}
+            />
 
             {/* Reminder Type */}
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>
-                {I18n.t("reminders.type")}
-              </Text>
-              <View style={styles.typeGrid}>
-                {REMINDER_TYPES.map((type) => (
-                  <TouchableOpacity
-                    key={type.id}
-                    style={[
-                      styles.typeOption,
-                      {
-                        width: responsiveGrid.width as any,
-                        aspectRatio: responsiveGrid.aspectRatio,
-                        padding: responsiveGrid.padding,
-                      },
-                      selectedType === type.id && styles.typeOptionSelected,
-                    ]}
-                    onPress={() => setSelectedType(type.id as Reminder["type"])}
-                  >
-                    <View style={styles.typeOptionContent}>
-                      <Ionicons
-                        name={type.icon as any}
-                        size={responsiveGrid.iconSize}
-                        color={
-                          selectedType === type.id
-                            ? colors.white
-                            : colors.secondary
-                        }
-                      />
-                      <Text
-                        style={[
-                          styles.typeOptionText,
-                          { marginTop: responsiveGrid.marginTop },
-                          selectedType === type.id &&
-                            styles.typeOptionTextSelected,
-                        ]}
-                      >
-                        {type.label}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
+            <ReminderTypeSelector
+              styles={styles}
+              colors={colors}
+              reminderTypes={REMINDER_TYPES}
+              selectedType={selectedType}
+              setSelectedType={setSelectedType}
+              responsiveGrid={responsiveGrid}
+            />
 
             {/* Title & Description */}
             <View style={styles.section}>
@@ -844,111 +458,32 @@ export function AddEditReminderScreen({
             </View>
 
             {/* Date & Time */}
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>
-                {I18n.t("reminders.when")}
-              </Text>
-
-              <View style={styles.dateTimeRow}>
-                <TouchableOpacity
-                  style={[styles.dateTimeButton, styles.dateButton]}
-                  onPress={() => setShowDatePicker(true)}
-                >
-                  <Ionicons
-                    name="calendar-outline"
-                    size={20}
-                    color={colors.secondary}
-                  />
-                  <Text style={styles.dateTimeButtonText}>
-                    {formatDate(dueDate)}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[styles.dateTimeButton, styles.timeButton]}
-                  onPress={() => setShowTimePicker(true)}
-                >
-                  <Ionicons
-                    name="time-outline"
-                    size={20}
-                    color={colors.secondary}
-                  />
-                  <Text style={styles.dateTimeButtonText}>
-                    {formatTime(dueTime)}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+            <ReminderDateTimeSection
+              styles={styles}
+              colors={colors}
+              dueDate={dueDate}
+              dueTime={dueTime}
+              onDatePress={() => setShowDatePicker(true)}
+              onTimePress={() => setShowTimePicker(true)}
+            />
 
             {/* Recurring Options */}
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>
-                {I18n.t("reminders.repeat")}
-              </Text>
-              {RECURRING_OPTIONS.map((option) => (
-                <TouchableOpacity
-                  key={option.id}
-                  style={[
-                    styles.recurringOption,
-                    recurringOption === option.id &&
-                      styles.recurringOptionSelected,
-                  ]}
-                  onPress={() => setRecurringOption(option.id as any)}
-                >
-                  <View
-                    style={[
-                      styles.radioButton,
-                      recurringOption === option.id &&
-                        styles.radioButtonSelected,
-                    ]}
-                  />
-                  <Text style={styles.recurringOptionText}>{option.label}</Text>
-                </TouchableOpacity>
-              ))}
-
-              {recurringOption === "custom" && (
-                <Input
-                  label={I18n.t("reminders.customDaysLabel")}
-                  placeholder={I18n.t("reminders.customDaysPlaceholder")}
-                  value={customDays}
-                  onChangeText={setCustomDays}
-                  keyboardType="numeric"
-                  containerStyle={styles.customIntervalInput}
-                />
-              )}
-            </View>
+            <ReminderRecurringSection
+              styles={styles}
+              recurringOptions={RECURRING_OPTIONS}
+              recurringOption={recurringOption}
+              setRecurringOption={setRecurringOption}
+              customDays={customDays}
+              setCustomDays={setCustomDays}
+            />
 
             {selectedType !== "medication" && selectedType !== "flea_tick" && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>
-                  {I18n.t("reminders.remindMe")}
-                </Text>
-                <Text style={styles.sectionSubtitle}>
-                  {I18n.t("reminders.remindMeDescription")}
-                </Text>
-                {REMINDER_TIME_OPTIONS.map((option) => (
-                  <TouchableOpacity
-                    key={option.id}
-                    style={[
-                      styles.reminderTimeOption,
-                      reminderTimeOption === option.id &&
-                        styles.reminderTimeOptionSelected,
-                    ]}
-                    onPress={() => setReminderTimeOption(option.id)}
-                  >
-                    <View
-                      style={[
-                        styles.radioButton,
-                        reminderTimeOption === option.id &&
-                          styles.radioButtonSelected,
-                      ]}
-                    />
-                    <Text style={styles.reminderTimeOptionText}>
-                      {option.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <ReminderTimeSection
+                styles={styles}
+                reminderTimeOptions={REMINDER_TIME_OPTIONS}
+                reminderTimeOption={reminderTimeOption}
+                setReminderTimeOption={setReminderTimeOption}
+              />
             )}
 
             <Button

@@ -4,3 +4,6 @@ export { EmergencyContactStep } from './EmergencyContactStep';
 export { VeterinarianStep } from './VeterinarianStep';
 export { PetInsuranceStep } from './PetInsuranceStep';
 export { HealthInformationStep } from './HealthInformationStep';
+export { AddEditPetHeader } from './AddEditPetHeader';
+export { PetFormNavigationButtons } from './PetFormNavigationButtons';
+export { PetFormProgress } from './PetFormProgress';
