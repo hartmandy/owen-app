@@ -6,11 +6,17 @@ Owen keeps a household's pet records in one place: profiles, vet records and doc
 
 Designed and built by Mandy Hartman.
 
-<!-- Screenshots: add images to docs/screenshots/ and uncomment.
-| Pets | Pet profile | Reminders |
+## Screenshots
+
+Shown with demo data (fictional pets; photo credits in [docs/screenshots](docs/screenshots/PHOTO-CREDITS.md)).
+
+| Pets | Pet profile | Pet details |
 | --- | --- | --- |
-| ![](docs/screenshots/pets.png) | ![](docs/screenshots/profile.png) | ![](docs/screenshots/reminders.png) |
--->
+| ![Pets list](docs/screenshots/pets.png) | ![Pet profile](docs/screenshots/pet-profile.png) | ![Pet details](docs/screenshots/pet-details.png) |
+
+| Vet records | Reminders | Settings |
+| --- | --- | --- |
+| ![Vet records](docs/screenshots/vet-records.png) | ![Reminders](docs/screenshots/reminders.png) | ![Profile and settings](docs/screenshots/profile.png) |
 
 ## What it does
 
